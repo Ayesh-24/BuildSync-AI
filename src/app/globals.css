@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --navy: #0b1f3a; --amber: #f59e0b; }
+html { scroll-behavior: smooth; }
+body { background: #f4f6fa; color: #16233a; font-family: Inter, system-ui, sans-serif; }
+h1, h2, h3, .font-display { font-family: Manrope, Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
+input, select, textarea { outline: none; }
+input:focus, select:focus, textarea:focus { border-color: #f59e0b !important; box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
