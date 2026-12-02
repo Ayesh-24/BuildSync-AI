@@ -75,6 +75,36 @@ export function loadDB(): DB {
 }
 export function saveDB(db: DB) {
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+  // Persist to MongoDB when connected (debounced, fire-and-forget)
+  if (typeof window !== "undefined" && (window as any).__buildsyncLive) {
+    const w = window as any;
+    clearTimeout(w.__buildsyncSaveTimer);
+    w.__buildsyncSaveTimer = setTimeout(() => {
+      fetch("/api/db", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projects: db.projects, expenses: db.expenses, materials: db.materials, workers: db.workers, logs: db.logs }) }).catch(() => {});
+    }, 600);
+  }
+}
+
+// On first load: if MongoDB is connected, pull server data into localStorage (server = source of truth).
+// If the server database is empty, seed it with the demo data.
+export async function initServerSync(): Promise<boolean> {
+  try {
+    if (sessionStorage.getItem("buildsync-synced")) { (window as any).__buildsyncLive = sessionStorage.getItem("buildsync-live") === "1"; return false; }
+    const r = await fetch("/api/db");
+    const j = await r.json();
+    sessionStorage.setItem("buildsync-synced", "1");
+    if (!j.live) { sessionStorage.setItem("buildsync-live", "0"); return false; }
+    sessionStorage.setItem("buildsync-live", "1");
+    (window as any).__buildsyncLive = true;
+    if (j.empty) {
+      const local = loadDB();
+      await fetch("/api/db", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projects: local.projects, expenses: local.expenses, materials: local.materials, workers: local.workers, logs: local.logs }) });
+      return false;
+    }
+    const current = loadDB();
+    saveDB({ ...current, ...j.db });
+    return true; // caller should reload so pages pick up server data
+  } catch { return false; }
 }
 export function resetDB(): DB {
   try { localStorage.removeItem(KEY); } catch {}
