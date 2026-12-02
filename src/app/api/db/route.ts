@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb, mongoConfigured } from "@/lib/mongo";
 
+export const dynamic = "force-dynamic";
+
 const COLLECTIONS = ["projects", "expenses", "materials", "workers", "logs"] as const;
 
 export async function GET() {
